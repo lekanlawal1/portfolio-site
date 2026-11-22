@@ -20,25 +20,51 @@
 <body>
 <!-- a loading screen while the island builds (it can take a few seconds on a phone) -->
 <div id="boot" role="status" aria-live="polite">
-  <div class="boot-isle" aria-hidden="true"><i></i><i></i><i></i></div>
+  <canvas class="boot-orb" width="240" height="240" aria-hidden="true"></canvas>
   <p id="boot-text">Building the island...</p>
 </div>
 <style>
 #boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--bg, #0E0D0C);
   color: var(--ink, #F2EEE7); font: 600 16px Inter, system-ui, sans-serif; transition: opacity .45s ease, visibility 0s .45s; }
 #boot.done { opacity: 0; visibility: hidden; }
-.boot-isle { display: flex; align-items: flex-end; gap: 6px; height: 40px; }
-.boot-isle i { width: 14px; border-radius: 4px; background: var(--accent, #FFB547); animation: boot-rise 1.1s ease-in-out infinite; }
-.boot-isle i:nth-child(1) { height: 18px; } .boot-isle i:nth-child(2) { height: 34px; animation-delay: .15s; } .boot-isle i:nth-child(3) { height: 24px; animation-delay: .3s; }
-@keyframes boot-rise { 50% { transform: translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) { .boot-isle i { animation: none; } }
+.boot-orb { width: 120px; height: 120px; border-radius: 50%; filter: drop-shadow(0 0 28px rgba(255, 181, 71, .35));
+  background: radial-gradient(circle at 50% 30%, #fff 0, #FFD9A0 35%, #FFB547 70%); }   /* the gradient shows if WebGL can't run */
 </style>
 <script>
 (() => {
   const boot = document.getElementById("boot"), text = document.getElementById("boot-text");
   const steps = ["Building the island...", "Loading the projects...", "Almost there..."];
   let k = 0; const tick = setInterval(() => { if (k < steps.length - 1) text.textContent = steps[++k]; }, 1200);
-  const done = () => { clearInterval(tick); boot.classList.add("done"); };
+  // the fluid orb (after rare-ui's Fluid Orb): drifting fluid shading in amber, drawn with WebGL
+  let raf = 0;
+  try {
+    const c = boot.querySelector(".boot-orb"), gl = c.getContext("webgl", { alpha: true, antialias: true });
+    const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float;uniform vec2 r;uniform float t;uniform vec3 k;" +
+      "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}" +
+      "float n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}" +
+      "float b(vec2 p){float v=0.,a=.6;for(int i=0;i<3;i++){v+=a*n(p);p*=2.;a*=.5;}return v;}" +
+      "void main(){vec2 uv=gl_FragCoord.xy/r;float s=t*.22;vec2 d=vec2(sin(s)+.6*sin(s*1.7+1.3),cos(s*.8)+.6*cos(s*1.3+2.1));" +
+      "vec2 p=vec2(uv.x*1.8,uv.y)+d*.7;vec2 q=vec2(b(p+d),b(p+vec2(3.2,1.5)-d));float f=b(p+1.2*q);" +
+      "float g=clamp(1.-uv.y,0.,1.),sh=clamp(g+(f-.5)*.8*smoothstep(0.,.3,uv.y),0.,1.);vec3 w=vec3(.99,1.,1.),col=w;" +
+      "col=mix(col,mix(w,k,.5),smoothstep(.28,.52,sh));col=mix(col,k,smoothstep(.58,.88,sh));" +
+      "float e=smoothstep(.5,.49,distance(uv,vec2(.5)));gl_FragColor=vec4(col*e,e);}"));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw 0;
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(gl.getUniformLocation(prog, "r"), c.width, c.height);
+    gl.uniform3f(gl.getUniformLocation(prog, "k"), 1, 0.71, 0.28);   // #FFB547
+    const T = gl.getUniformLocation(prog, "t"), still = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now();
+    const frame = (now) => { gl.uniform1f(T, still ? 0 : (now - t0) / 1000); gl.drawArrays(gl.TRIANGLES, 0, 6); if (!still) raf = requestAnimationFrame(frame); };
+    frame(t0);
+    c.style.background = "none";
+  } catch {}
+  const done = () => { clearInterval(tick); boot.classList.add("done"); setTimeout(() => cancelAnimationFrame(raf), 500); };
   // gone once the 3D island is on screen; without 3D (old phones, reduced motion) once the page has loaded
   new MutationObserver((_, o) => { if (document.querySelector(".town-wrap.ready3d")) { o.disconnect(); setTimeout(done, 250); } })
     .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"] });
