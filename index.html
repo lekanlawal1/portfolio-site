@@ -25,10 +25,16 @@
 </div>
 <style>
 #boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--bg, #0E0D0C);
-  color: var(--ink, #F2EEE7); font: 600 16px Inter, system-ui, sans-serif; transition: opacity .45s ease, visibility 0s .45s; }
+  color: var(--ink, #F2EEE7); font: 600 16px Inter, system-ui, sans-serif; transition: opacity .3s ease .6s, visibility 0s .9s; }
 #boot.done { opacity: 0; visibility: hidden; }
 .boot-orb { width: 120px; height: 120px; border-radius: 50%; filter: drop-shadow(0 0 28px rgba(255, 181, 71, .35));
-  background: radial-gradient(circle at 50% 30%, #fff 0, #FFD9A0 35%, #FFB547 70%); }   /* the gradient shows if WebGL can't run */
+  background: radial-gradient(circle at 50% 30%, #fff 0, #FFD9A0 35%, #FFB547 70%);   /* the gradient shows if WebGL can't run */
+  transition: transform .6s cubic-bezier(.6, 0, .9, .4); }
+#boot-text { transition: opacity .2s ease; }
+/* on the way out the camera flies into the orb, then the orb fades to show the site */
+#boot.done .boot-orb { filter: none; }
+#boot.done #boot-text { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { #boot { transition: opacity .45s ease, visibility 0s .45s; } .boot-orb { transition: none; } }
 </style>
 <script>
 (() => {
@@ -64,7 +70,14 @@
     frame(t0);
     c.style.background = "none";
   } catch {}
-  const done = () => { clearInterval(tick); boot.classList.add("done"); setTimeout(() => cancelAnimationFrame(raf), 500); };
+  const done = () => {
+    if (boot.classList.contains("done")) return;
+    clearInterval(tick);
+    // big enough that the circle covers the corners of the screen
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) boot.querySelector(".boot-orb").style.transform = `scale(${Math.hypot(innerWidth, innerHeight) / 110})`;
+    boot.classList.add("done");
+    setTimeout(() => cancelAnimationFrame(raf), 1000);
+  };
   // gone once the 3D island is on screen; without 3D (old phones, reduced motion) once the page has loaded
   new MutationObserver((_, o) => { if (document.querySelector(".town-wrap.ready3d")) { o.disconnect(); setTimeout(done, 250); } })
     .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"] });
