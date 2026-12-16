@@ -2,6 +2,14 @@
  "profile": "https://letterboxd.com/lekanlawal/",
  "films": [
   {
+   "title": "Dune: Part Three",
+   "year": "2026",
+   "rating": 5,
+   "url": "https://letterboxd.com/lekanlawal/film/dune-part-three/",
+   "poster": "https://a.ltrbxd.com/resized/film-poster/1/0/5/7/4/6/1/1057461-dune-part-three-0-300-0-450-crop.jpg?v=f577c5b9e7",
+   "review": "i cant even write a review happy it happened, sad to let it go"
+  },
+  {
    "title": "Injustice",
    "year": "2021",
    "rating": 3,
@@ -40,14 +48,6 @@
    "url": "https://letterboxd.com/lekanlawal/film/the-departed/",
    "poster": "https://a.ltrbxd.com/resized/sm/upload/jr/th/pu/pb/laefkgrfa3oKwvBtWTBtf2suiI4-0-300-0-450-crop.jpg?v=f5d8231026",
    "review": "{bleep:4}, {bleep:3} was in the envelope {bleep:6} {bleep:6}"
-  },
-  {
-   "title": "The Summit of the Gods",
-   "year": "2021",
-   "rating": 4,
-   "url": "https://letterboxd.com/lekanlawal/film/the-summit-of-the-gods/",
-   "poster": "https://a.ltrbxd.com/resized/film-poster/6/3/5/6/8/9/635689-the-summit-of-the-gods-0-300-0-450-crop.jpg?v=c6b0c1c510",
-   "review": "beautiful experience 10/10 i wanna climb now"
   }
  ]
 }
