@@ -2,6 +2,14 @@
  "profile": "https://letterboxd.com/lekanlawal/",
  "films": [
   {
+   "title": "Avengers: Doomsday",
+   "year": "2026",
+   "rating": 3.5,
+   "url": "https://letterboxd.com/lekanlawal/film/avengers-doomsday/",
+   "poster": "https://a.ltrbxd.com/resized/film-poster/9/0/3/8/8/9/903889-avengers-doomsday-0-300-0-450-crop.jpg?v=200498b411",
+   "review": "Spoiler Free If you’re larping this Marvel {bleep:4}, you’re gonna hate it, like i mean if you..."
+  },
+  {
    "title": "Dune: Part Three",
    "year": "2026",
    "rating": 5,
@@ -40,14 +48,6 @@
    "url": "https://letterboxd.com/lekanlawal/film/se7en/",
    "poster": "https://a.ltrbxd.com/resized/film-poster/5/1/3/4/5/51345-se7en-0-300-0-450-crop.jpg?v=76a14ef6b4",
    "review": "cant give it 5 thats what he wants.. cant let him win"
-  },
-  {
-   "title": "The Departed",
-   "year": "2006",
-   "rating": 5,
-   "url": "https://letterboxd.com/lekanlawal/film/the-departed/",
-   "poster": "https://a.ltrbxd.com/resized/sm/upload/jr/th/pu/pb/laefkgrfa3oKwvBtWTBtf2suiI4-0-300-0-450-crop.jpg?v=f5d8231026",
-   "review": "{bleep:4}, {bleep:3} was in the envelope {bleep:6} {bleep:6}"
   }
  ]
 }
